@@ -136,7 +136,7 @@ function Hero({ signedIn }: { signedIn: boolean }) {
             See how it works
           </a>
         </div>
-        <p className="m-0 font-display text-[18px] font-semibold">Set aside a quiet few minutes for your money. Then get on with your week.</p>
+        <p className="m-0 font-display text-[18px] font-semibold">Time for your money, once a week. Then get on with your week.</p>
       </div>
 
       <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-4" aria-label="Example weekly check-in" role="group">

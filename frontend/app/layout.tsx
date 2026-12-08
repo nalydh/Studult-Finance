@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     template: "%s · Rollover",
   },
   description:
-    "Five minutes a week. Type in your balances and Rollover works out where your money went, without logging a single transaction. Set aside a quiet few minutes for your money. Then get on with your week.",
+    "Five minutes a week. Type in your balances and Rollover works out where your money went, without logging a single transaction. Time for your money, once a week. Then get on with your week.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
