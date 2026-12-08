@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Loader2, CheckCircle2, Eye, EyeOff, XCircle } from "lucide-react";
 import { PasswordStrength, passwordValid } from "@/components/PasswordStrength";
+import { Wordmark } from "@/components/ui/wordmark";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
@@ -61,18 +62,15 @@ function ResetPasswordForm() {
     <div className="min-h-screen flex bg-white">
 
       {/* ── Left brand panel ── */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-zinc-950 p-12 relative overflow-hidden">
+      <div className="ground-night hidden lg:flex lg:w-1/2 flex-col justify-between bg-zinc-950 p-12 relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute top-[25%] left-[20%] h-[500px] w-[500px] rounded-full bg-emerald-900/20 blur-[100px]" />
         </div>
         <Link href="/" className="relative z-10 inline-flex items-center w-fit">
-          <span className="font-[family-name:var(--font-poppins)] text-xl font-bold tracking-[0.25em]">
-            <span className="text-zinc-300">STU</span>
-            <span className="text-emerald-500">FIN</span>
-          </span>
+          <Wordmark tone="night" className="text-[26px]" />
         </Link>
         <div className="relative z-10 space-y-4">
-          <h1 className="font-[family-name:var(--font-inter)] text-4xl font-bold leading-tight text-white">
+          <h1 className="text-4xl font-bold leading-tight text-white">
             Reset your<br />
             <span className="text-emerald-400">password.</span>
           </h1>
@@ -100,7 +98,7 @@ function ResetPasswordForm() {
           ) : (
             <>
               <div className="mb-8">
-                <h2 className="font-[family-name:var(--font-inter)] text-2xl font-bold text-zinc-900">
+                <h2 className="text-2xl font-bold text-zinc-900">
                   Set a new password
                 </h2>
                 <p className="mt-1.5 text-sm text-zinc-500">
