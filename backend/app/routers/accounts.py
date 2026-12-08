@@ -7,6 +7,7 @@ from app.auth.dependencies import get_current_user_id
 router = APIRouter(prefix="/accounts", tags=["accounts"])
 
 VALID_CATEGORIES = ["Cash", "Investment", "Liability"]
+VALID_TAGS = ["emergency"]
 
 
 @router.post("/")
@@ -17,6 +18,8 @@ def create_account(
 ):
     if data.category not in VALID_CATEGORIES:
         raise HTTPException(status_code=400, detail=f"Category must be one of: {VALID_CATEGORIES}")
+    if data.tag is not None and data.tag not in VALID_TAGS:
+        raise HTTPException(status_code=400, detail=f"Tag must be one of: {VALID_TAGS}")
 
     try:
         account = Account(
@@ -25,6 +28,8 @@ def create_account(
             category=data.category,
             balance=data.balance,
             total_contributions=data.total_contributions,
+            tag=data.tag,
+            high_interest=data.high_interest,
         )
         session.add(account)
         session.commit()
@@ -70,6 +75,8 @@ def update_account(
 
         if "category" in update_data and update_data["category"] not in VALID_CATEGORIES:
             raise HTTPException(status_code=400, detail=f"Category must be one of: {VALID_CATEGORIES}")
+        if update_data.get("tag") is not None and update_data["tag"] not in VALID_TAGS:
+            raise HTTPException(status_code=400, detail=f"Tag must be one of: {VALID_TAGS}")
 
         for key, value in update_data.items():
             setattr(account, key, value)
