@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
+import { Wordmark } from "@/components/ui/wordmark";
 
 /* ── Google SVG Icon ── */
 function GoogleIcon() {
@@ -149,7 +150,7 @@ export default function SignInPage() {
     <div className="min-h-screen flex bg-white">
 
       {/* ─── Left panel — brand ─────────────────────────────── */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-zinc-950 p-12 relative overflow-hidden">
+      <div className="ground-night hidden lg:flex lg:w-1/2 flex-col justify-between bg-zinc-950 p-12 relative overflow-hidden">
 
         {/* Background glow */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -159,20 +160,17 @@ export default function SignInPage() {
 
         {/* Logo — text only */}
         <Link href="/" className="relative z-10 inline-flex items-center group w-fit">
-          <span className="font-[family-name:var(--font-poppins)] text-xl font-bold tracking-[0.25em]">
-            <span className="text-zinc-300">STU</span>
-            <span className="text-emerald-500">FIN</span>
-          </span>
+          <Wordmark tone="night" className="text-[26px]" />
         </Link>
 
         {/* Centre copy */}
         <div className="relative z-10 space-y-6">
-          <h1 className="font-[family-name:var(--font-inter)] text-4xl font-bold leading-tight text-white">
+          <h1 className="text-4xl font-bold leading-tight text-white">
             Your finances,<br />
             <span className="text-emerald-400">finally clear.</span>
           </h1>
           <p className="text-zinc-400 text-base leading-relaxed max-w-sm">
-            StuFin is your weekly and monthly ritual to track net worth,
+            Rollover is your weekly and monthly ritual to track net worth,
             manage budgets, and build real wealth — intentionally.
           </p>
 
@@ -215,11 +213,11 @@ export default function SignInPage() {
 
         <div className="mx-auto w-full max-w-sm">
           <div className="mb-8">
-            <h2 className="font-[family-name:var(--font-inter)] text-2xl font-bold text-zinc-900">
+            <h2 className="text-2xl font-bold text-zinc-900">
               Welcome back
             </h2>
             <p className="mt-1.5 text-sm text-zinc-500">
-              Sign in to your StuFin account.
+              Sign in to your Rollover account.
             </p>
           </div>
 

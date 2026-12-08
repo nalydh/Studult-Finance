@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TrendingUp } from "lucide-react";
+import { Wordmark } from "@/components/ui/wordmark";
 
 const PRODUCT_LINKS = [
   { label: "Dashboard", href: "/dashboard" },
@@ -16,7 +17,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-zinc-950 border-t border-zinc-800/70">
+    <footer className="ground-night bg-zinc-950 border-t border-zinc-800/70">
 
       {/* ── Main grid ── */}
       <div className="mx-auto max-w-7xl px-6 py-8 grid grid-cols-1 md:grid-cols-12 gap-8">
@@ -28,10 +29,7 @@ export default function Footer() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 ring-1 ring-emerald-500/30 group-hover:bg-emerald-500/20 transition-colors">
               <TrendingUp className="h-4 w-4 text-emerald-400" />
             </div>
-            <span className="font-[family-name:var(--font-poppins)] text-lg font-bold tracking-[0.25em]">
-              <span className="text-zinc-300">STU</span>
-              <span className="text-emerald-500">FIN</span>
-            </span>
+            <Wordmark tone="night" />
           </Link>
 
           {/* Tagline */}
@@ -90,7 +88,7 @@ export default function Footer() {
       <div className="border-t border-zinc-800/70">
         <div className="mx-auto max-w-7xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-zinc-600">
-            &copy; {year} StuFin &mdash; Built for students &amp; young adults.
+            &copy; {year} Rollover &mdash; Built for students &amp; young adults.
           </p>
           <div className="flex items-center gap-4">
             <Link href="/terms" className="text-xs text-zinc-700 hover:text-zinc-400 transition-colors">

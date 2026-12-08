@@ -100,7 +100,7 @@ export default function HomePage() {
         {/* ═══════════════════════════════════════════
             SECTION 1 — HERO
         ═══════════════════════════════════════════ */}
-        <section className="relative overflow-hidden bg-zinc-950 pb-20">
+        <section className="ground-night relative overflow-hidden bg-zinc-950 pb-20">
           {/* Background atmosphere */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div className="absolute top-[30%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[700px] w-[700px] rounded-full bg-emerald-900/20 blur-[120px] animate-glow-pulse" />
@@ -111,7 +111,7 @@ export default function HomePage() {
           {/* ── Hero headline ── */}
           <div className="relative z-10 mx-auto max-w-5xl px-6 pt-40 pb-24 text-center">
             <Reveal delay={0} type="up">
-              <h1 className="font-[family-name:var(--font-inter)] text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] text-white">
+              <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] text-white">
                 Check in monthly.
                 <br />
                 <span className="text-emerald-500 drop-shadow-[0_0_40px_rgba(16,185,129,0.3)]">
@@ -122,7 +122,7 @@ export default function HomePage() {
 
             <Reveal delay={180} type="fade" className="mt-6">
               <p className="mx-auto max-w-xl text-base sm:text-lg text-zinc-400 leading-relaxed">
-                StuFin is your simplified monthly ritual to track net worth,
+                Rollover is your simplified monthly ritual to track net worth,
                 split budgets, and build real wealth — intentionally.
               </p>
             </Reveal>
@@ -150,7 +150,7 @@ export default function HomePage() {
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-500">
                 How It Works
               </p>
-              <h2 className="font-[family-name:var(--font-inter)] text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
                 Your Simplified Monthly Workflow
               </h2>
             </Reveal>
@@ -182,10 +182,10 @@ export default function HomePage() {
                         <div className="flex flex-col justify-center flex-grow">
                           <div className="mb-1.5 flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                              <span className={`font-[family-name:var(--font-source-code-pro)] text-xs font-bold transition-colors ${isActive ? "text-emerald-500/80" : "text-zinc-600"}`}>
+                              <span className={`font-mono text-xs font-bold transition-colors ${isActive ? "text-emerald-500/80" : "text-zinc-600"}`}>
                                 {step.step}
                               </span>
-                              <h3 className={`font-[family-name:var(--font-inter)] text-lg font-semibold transition-colors ${isActive ? "text-white" : "text-zinc-300"}`}>
+                              <h3 className={` text-lg font-semibold transition-colors ${isActive ? "text-white" : "text-zinc-300"}`}>
                                 {step.title}
                               </h3>
                             </div>
@@ -262,12 +262,12 @@ export default function HomePage() {
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
                 The Philosophy
               </p>
-              <h2 className="font-[family-name:var(--font-inter)] text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 mb-5">
-                Why I Built StuFin
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 mb-5">
+                Why I Built Rollover
               </h2>
               <p className="mx-auto max-w-2xl text-base sm:text-lg leading-relaxed text-zinc-600">
                 I built this tool because true financial clarity comes from regular and intentional check-ins.
-                StuFin is your monthly ritual to collate your net worth and monitor your real performance.
+                Rollover is your monthly ritual to collate your net worth and monitor your real performance.
               </p>
             </Reveal>
 
@@ -295,7 +295,7 @@ export default function HomePage() {
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 mb-5">
                       <Icon className="h-5 w-5 text-zinc-700" />
                     </div>
-                    <h3 className="font-[family-name:var(--font-inter)] text-lg font-semibold text-zinc-900 mb-3">
+                    <h3 className="text-lg font-semibold text-zinc-900 mb-3">
                       {title}
                     </h3>
                     <p className="text-sm leading-relaxed text-zinc-500">{body}</p>
@@ -311,16 +311,16 @@ export default function HomePage() {
                   <Shield className="h-6 w-6 text-emerald-700" />
                 </div>
                 <div>
-                  <h3 className="font-[family-name:var(--font-inter)] text-lg font-semibold text-zinc-900 mb-2">
+                  <h3 className="text-lg font-semibold text-zinc-900 mb-2">
                     The 3-Account Prerequisite
                   </h3>
                   <p className="text-sm sm:text-base leading-relaxed text-zinc-600">
-                    To get the absolute most out of StuFin, you don&apos;t need a complex
+                    To get the absolute most out of Rollover, you don&apos;t need a complex
                     financial setup. You just need three standard bank accounts in real life:
                     <span className="font-semibold text-zinc-800"> Savings</span>,
                     <span className="font-semibold text-zinc-800"> Needs</span>, and
                     <span className="font-semibold text-zinc-800"> Wants</span>.
-                    Set those up, check in once a month, and StuFin will handle the rest.
+                    Set those up, check in once a month, and Rollover will handle the rest.
                   </p>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Wordmark } from "@/components/ui/wordmark";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
@@ -52,10 +53,7 @@ function VerifyEmailContent() {
 
         {/* Logo */}
         <Link href="/" className="inline-flex items-center justify-center mb-2">
-          <span className="font-[family-name:var(--font-poppins)] text-xl font-bold tracking-[0.25em]">
-            <span className="text-zinc-800">STU</span>
-            <span className="text-emerald-500">FIN</span>
-          </span>
+          <Wordmark tone="light" className="text-[26px]" />
         </Link>
 
         {status === "loading" && (
