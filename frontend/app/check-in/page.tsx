@@ -15,6 +15,7 @@ import {
 import { cn, money } from "@/lib/utils";
 import { API_BASE } from "@/lib/api";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
+import QuickStartCheckIn from "./QuickStartCheckIn";
 
 /* ── Types ── */
 interface Account {
@@ -178,6 +179,9 @@ export default function CheckInPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDone, setIsDone] = useState(false);
   const [isAlreadyCheckedIn, setIsAlreadyCheckedIn] = useState(false);
+  // True when the user has nothing to update yet: the first check-in then
+  // collects accounts and balances on one screen instead of four empty steps.
+  const [isFirstCheckIn, setIsFirstCheckIn] = useState(false);
 
   /* ── Draft states ── */
   const [accountBalances, setAccountBalances] = useState<Record<number, string>>({});
@@ -223,6 +227,7 @@ export default function CheckInPage() {
 
         setAccounts(accountList);
         setAssets(activeAssets);
+        setIsFirstCheckIn(accountList.length === 0 && activeAssets.length === 0);
 
         const ab: Record<number, string> = {};
         const origAb: Record<number, number> = {};
@@ -381,15 +386,28 @@ export default function CheckInPage() {
             <PartyPopper className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
           </div>
         </div>
-        <h1 className="text-3xl font-bold">Snapshot Locked! 🔒</h1>
+        <h1 className="text-3xl font-bold">
+          {isFirstCheckIn ? "Your starting point is locked in" : "Snapshot Locked! 🔒"}
+        </h1>
         <p className="text-muted-foreground max-w-md mx-auto">
-          Your ledgers have been updated and this month&apos;s net worth snapshot has been saved.
-          You can view your progress on the dashboard and analytics.
+          {isFirstCheckIn
+            ? "That's your first data point. Check in once a month and your dashboard will show how your net worth moves."
+            : "Your ledgers have been updated and this month's net worth snapshot has been saved. You can view your progress on the dashboard and analytics."}
         </p>
         <Button size="lg" onClick={() => router.push("/dashboard")}>
           Back to Dashboard
         </Button>
       </div>
+    );
+  }
+
+  if (isFirstCheckIn) {
+    return (
+      <QuickStartCheckIn
+        userName={userName}
+        onDone={() => setIsDone(true)}
+        onExit={() => router.push("/dashboard")}
+      />
     );
   }
 

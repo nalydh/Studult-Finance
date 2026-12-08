@@ -8,6 +8,7 @@ import BudgetForm from "./components/budgetsplitter/components/BudgetForm";
 import AssetLedger from "./components/assetledger/AssetLedger";
 import AccountLedger from "./components/accountledger/AccountLedger";
 import { CheckInBanner } from "./components/CheckInBanner";
+import { GetStartedCard } from "./components/GetStartedCard";
 import { NetWorthCard } from "./components/NetWorthCard";
 import Link from "next/link";
 import { ArrowRight, Loader2, HelpCircle } from "lucide-react";
@@ -43,6 +44,12 @@ function DashboardContent() {
   const [isCheckingPrefs, setIsCheckingPrefs] = useState(true);
   const [showTour, setShowTour] = useState(false);
   const [tourKey, setTourKey] = useState(0);
+  // Bumped when the tour ends so the checklist re-reads its progress.
+  const [checklistKey, setChecklistKey] = useState(0);
+  const startTour = useCallback(() => {
+    setTourKey((k) => k + 1);
+    setShowTour(true);
+  }, []);
 
   // Gate: wait for all 4 cards to finish their initial fetch before revealing the dashboard
   const CARDS_TOTAL = 4;
@@ -70,9 +77,8 @@ function DashboardContent() {
           if (data.error === "No preferences found") {
             router.push("/welcome");
           } else {
-            if (data.tutorial_completed === false) {
-              setShowTour(true);
-            }
+            // The tour no longer starts on its own. New users get the
+            // "Get started" checklist, which links to the tour.
             setIsCheckingPrefs(false);
           }
         })
@@ -113,7 +119,10 @@ function DashboardContent() {
         <DashboardTour
           key={tourKey}
           run={showTour}
-          onFinish={() => setShowTour(false)}
+          onFinish={() => {
+            setShowTour(false);
+            setChecklistKey((k) => k + 1);
+          }}
         />
       )}
 
@@ -126,7 +135,7 @@ function DashboardContent() {
                 {userName ? `Welcome back, ${userName[0].toUpperCase() + userName.slice(1)}!` : "Dashboard"}
               </h1>
               <button
-                onClick={() => { setTourKey((k) => k + 1); setShowTour(true); }}
+                onClick={startTour}
                 title="Start guided tour"
                 className="group flex items-center justify-center w-7 h-7 rounded-full border-2 border-emerald-300 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:border-emerald-500 hover:text-white transition-all duration-200 shadow-sm hover:shadow-emerald-200 hover:shadow-md"
               >
@@ -153,6 +162,7 @@ function DashboardContent() {
       <div className={`max-w-7xl mx-auto px-4 pb-6 ${!allCardsReady ? "invisible" : ""}`}>
         <FadeCard delay={0}>
           <CheckInBanner />
+          <GetStartedCard key={checklistKey} onStartTour={startTour} />
         </FadeCard>
 
         {/* Canvas Grid layout */}

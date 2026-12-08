@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, ChangeEvent } from "react";
+import React, { useState, ChangeEvent, FormEvent } from "react";
 import SplitSelector from "./components/SplitSelector";
 import { SPLIT_OPTIONS } from "../../components/StrategyPresets";
 import { CUSTOM_SPLIT_ID } from "../../components/StrategyPresets";
 import { useRouter } from "next/navigation";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
-import { Loader2, ArrowRight, ArrowLeft, Briefcase, Calendar, HandCoins } from "lucide-react";
+import { Loader2, ArrowRight, Briefcase, Calendar, HandCoins, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -16,23 +16,27 @@ export interface BudgetForm {
   savingsPct: string;
 }
 
+// Moderate Saver (50/30/20) is pre-selected so a new user can finish setup
+// with a single click. Everything here can be changed later in Budget Settings.
+const DEFAULT_SPLIT_ID = 3;
+
 export default function WelcomePage() {
   const router = useRouter();
   const authFetch = useAuthFetch();
 
-  const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  // Step 1: Budget Split
+  // Budget split
   const [form, setForm] = useState<BudgetForm>({
     needsPct: "",
     wantsPct: "",
     savingsPct: "",
   });
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(DEFAULT_SPLIT_ID);
 
-  // Step 2 & 3: Income & Preferences
+  // Optional details — collapsed by default
+  const [showDetails, setShowDetails] = useState(false);
   const [incomeType, setIncomeType] = useState("Salary");
   const [salaryAmount, setSalaryAmount] = useState("");
   const [salaryFrequency, setSalaryFrequency] = useState("Monthly");
@@ -53,7 +57,7 @@ export default function WelcomePage() {
     });
   }
 
-  const isStep1Valid = () => {
+  const isSplitValid = () => {
     if (selected === null) return false;
     if (selected === CUSTOM_SPLIT_ID) {
       const n = Number(form.needsPct);
@@ -64,8 +68,9 @@ export default function WelcomePage() {
     return true;
   };
 
-  const isStep2Valid = () => {
-    if (incomeType === "Casual") return true; 
+  // Income is optional: a blank salary is fine and can be added later.
+  const isIncomeValid = () => {
+    if (incomeType !== "Salary" || salaryAmount === "") return true;
     return Number(salaryAmount) > 0;
   };
 
@@ -88,16 +93,20 @@ export default function WelcomePage() {
       }
     }
 
+    const hasSalary = incomeType === "Salary" && Number(salaryAmount) > 0;
+
     const payload = {
       strategy_name,
       needs_pct,
       wants_pct,
       savings_pct,
       income_type: incomeType,
-      salary_amount: Number(salaryAmount) || 0,
-      salary_frequency: salaryFrequency,
+      salary_amount: hasSalary ? Number(salaryAmount) : 0,
+      salary_frequency: hasSalary ? salaryFrequency : null,
       week_starts_on: weekStartsOn,
-      tutorial_completed: false, // ensures they see the flow on dashboard
+      // The guided tour no longer starts on its own; the dashboard shows a
+      // "Get started" checklist instead and the tour stays on the help button.
+      tutorial_completed: false,
     };
 
     try {
@@ -114,7 +123,8 @@ export default function WelcomePage() {
         return;
       }
 
-      router.push("/dashboard");
+      // Straight into the first check-in: that is the moment the app proves its value.
+      router.push("/check-in");
     } catch (error) {
       console.error("POST ERROR:", error);
       if (error instanceof Error && error.message === "Not authenticated") {
@@ -126,179 +136,142 @@ export default function WelcomePage() {
     }
   }
 
+  const canContinue = isSplitValid() && isIncomeValid() && !isSubmitting;
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 flex flex-col md:flex-row min-h-[600px]">
-        {/* Left Sidebar */}
-        <div className="bg-emerald-600 text-white p-8 md:w-1/3 flex flex-col justify-between">
+      <div className="w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 flex flex-col">
+        <div className="p-6 md:p-8 space-y-6">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Welcome!</h1>
-            <p className="text-emerald-100 mb-8">
-              Let's get your Studult Finance account set up. This will only take a minute.
+            <p className="text-sm font-semibold text-emerald-600">Step 1 of 2</p>
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mt-1">
+              How should your pay be split?
+            </h1>
+            <p className="text-slate-600 mt-2">
+              We&apos;ve picked the 50/30/20 split most people start with. Keep it, or choose another.
+              Next, you&apos;ll do your first check-in to see your net worth.
             </p>
-            
-            <div className="space-y-6">
-              <div className={`flex items-center gap-3 transition-opacity ${step >= 1 ? "opacity-100" : "opacity-50"}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${step === 1 ? "bg-white text-emerald-600" : "bg-emerald-500 text-white"}`}>1</div>
-                <span className={step === 1 ? "font-semibold" : ""}>Strategy</span>
+          </div>
+
+          <SplitSelector
+            form={form}
+            selected={selected}
+            setSelected={setSelected}
+            handleSelect={handleSelect}
+            handleChange={handleChange}
+            handleSubmit={(e: FormEvent<HTMLFormElement>) => e.preventDefault()}
+            hideSubmit={true}
+          />
+
+          {/* Optional details */}
+          <div className="rounded-xl border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setShowDetails((v) => !v)}
+              aria-expanded={showDetails}
+              aria-controls="welcome-optional-details"
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left"
+            >
+              <span className="text-sm font-medium text-slate-700">
+                Add your income and week start{" "}
+                <span className="font-normal text-slate-500">(optional, you can do this later)</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-slate-500 transition-transform ${showDetails ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {showDetails && (
+              <div id="welcome-optional-details" className="px-4 pb-4 pt-2 border-t border-slate-100 space-y-5">
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-semibold text-slate-700">How do you get paid?</legend>
+                  <div className="flex gap-3">
+                    <label className={`flex-1 border rounded-lg p-3 cursor-pointer transition-all ${incomeType === "Salary" ? "border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500" : "border-slate-200 hover:border-slate-300"}`}>
+                      <div className="flex items-center gap-2">
+                        <Briefcase className="w-4 h-4" />
+                        <span className="font-semibold text-sm">Salary</span>
+                      </div>
+                      <p className="text-xs text-slate-500">Same amount each pay</p>
+                      <input type="radio" name="incomeType" value="Salary" className="sr-only" checked={incomeType === "Salary"} onChange={(e) => setIncomeType(e.target.value)} />
+                    </label>
+                    <label className={`flex-1 border rounded-lg p-3 cursor-pointer transition-all ${incomeType === "Casual" ? "border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500" : "border-slate-200 hover:border-slate-300"}`}>
+                      <div className="flex items-center gap-2">
+                        <HandCoins className="w-4 h-4" />
+                        <span className="font-semibold text-sm">Casual</span>
+                      </div>
+                      <p className="text-xs text-slate-500">Changes each pay</p>
+                      <input type="radio" name="incomeType" value="Casual" className="sr-only" checked={incomeType === "Casual"} onChange={(e) => setIncomeType(e.target.value)} />
+                    </label>
+                  </div>
+                </fieldset>
+
+                {incomeType === "Salary" && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label htmlFor="salary-amount" className="text-sm font-semibold text-slate-700">Pay amount (after tax)</label>
+                      <Input
+                        id="salary-amount"
+                        type="number"
+                        min="0"
+                        placeholder="0.00"
+                        value={salaryAmount}
+                        onChange={(e) => setSalaryAmount(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="salary-frequency" className="text-sm font-semibold text-slate-700">How often</label>
+                      <select
+                        id="salary-frequency"
+                        className="w-full border border-slate-200 rounded-md p-2 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                        value={salaryFrequency}
+                        onChange={(e) => setSalaryFrequency(e.target.value)}
+                      >
+                        <option value="Weekly">Weekly</option>
+                        <option value="Fortnightly">Fortnightly</option>
+                        <option value="Monthly">Monthly</option>
+                        <option value="Yearly">Yearly</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-semibold text-slate-700">Your budget week starts on</legend>
+                  <div className="flex gap-3">
+                    {["Monday", "Sunday"].map((day) => (
+                      <label key={day} className={`flex-1 border rounded-lg p-3 cursor-pointer text-center text-sm font-semibold transition-all ${weekStartsOn === day ? "border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500" : "border-slate-200 hover:border-slate-300"}`}>
+                        <Calendar className="w-4 h-4 inline mr-1.5 -mt-0.5" />
+                        {day}
+                        <input type="radio" name="weekStartsOn" value={day} className="sr-only" checked={weekStartsOn === day} onChange={(e) => setWeekStartsOn(e.target.value)} />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               </div>
-              <div className={`flex items-center gap-3 transition-opacity ${step >= 2 ? "opacity-100" : "opacity-50"}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${step === 2 ? "bg-white text-emerald-600" : step > 2 ? "bg-emerald-500 text-white" : "bg-emerald-800 text-emerald-300"}`}>2</div>
-                <span className={step === 2 ? "font-semibold" : ""}>Income Setup</span>
-              </div>
-              <div className={`flex items-center gap-3 transition-opacity ${step >= 3 ? "opacity-100" : "opacity-50"}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${step === 3 ? "bg-white text-emerald-600" : step > 3 ? "bg-emerald-500 text-white" : "bg-emerald-800 text-emerald-300"}`}>3</div>
-                <span className={step === 3 ? "font-semibold" : ""}>Preferences</span>
-              </div>
+            )}
+          </div>
+
+          {apiError && (
+            <div role="alert" className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
+              <span className="font-semibold">Error:</span> {apiError}
             </div>
-          </div>
-          <div className="mt-8 text-sm text-emerald-200">
-            You can always change these settings later from your dashboard.
-          </div>
-        </div>
+          )}
 
-        {/* Right Content */}
-        <div className="p-8 md:w-2/3 flex flex-col justify-between overflow-y-auto">
-          <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            {step === 1 && (
-              <div className="space-y-6">
-                <SplitSelector
-                  form={form}
-                  selected={selected}
-                  setSelected={setSelected}
-                  handleSelect={handleSelect}
-                  handleChange={handleChange}
-                  handleSubmit={(e: any) => e.preventDefault()}
-                  hideSubmit={true}
-                />
-              </div>
-            )}
-
-            {step === 2 && (
-              <div className="space-y-8">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-800 mb-2">Income Details</h2>
-                  <p className="text-slate-600">Tell us how you get paid so we can automate your reporting appropriately.</p>
-                </div>
-
-                <div className="space-y-6">
-                  <div className="space-y-3">
-                    <label className="text-sm font-semibold text-slate-700">Income Type</label>
-                    <div className="flex gap-4">
-                      <label className={`flex-1 border rounded-lg p-4 cursor-pointer transition-all ${incomeType === 'Salary' ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500' : 'border-slate-200 hover:border-slate-300'}`}>
-                        <div className="flex items-center gap-2 mb-1">
-                          <Briefcase className="w-5 h-5" />
-                          <span className="font-semibold">Salary</span>
-                        </div>
-                        <p className="text-xs text-slate-500">Consistent paycheck</p>
-                        <input type="radio" name="incomeType" value="Salary" className="hidden" checked={incomeType === "Salary"} onChange={(e) => setIncomeType(e.target.value)} />
-                      </label>
-                      <label className={`flex-1 border rounded-lg p-4 cursor-pointer transition-all ${incomeType === 'Casual' ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500' : 'border-slate-200 hover:border-slate-300'}`}>
-                         <div className="flex items-center gap-2 mb-1">
-                          <HandCoins className="w-5 h-5" />
-                          <span className="font-semibold">Casual</span>
-                        </div>
-                        <p className="text-xs text-slate-500">Variable paycheck</p>
-                        <input type="radio" name="incomeType" value="Casual" className="hidden" checked={incomeType === "Casual"} onChange={(e) => setIncomeType(e.target.value)} />
-                      </label>
-                    </div>
-                  </div>
-
-                  {incomeType === "Salary" && (
-                    <>
-                      <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-700">Salary Amount</label>
-                        <Input 
-                          type="number" 
-                          placeholder="0.00" 
-                          value={salaryAmount} 
-                          onChange={(e) => setSalaryAmount(e.target.value)} 
-                          className="text-lg"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-700">Payment Frequency</label>
-                        <select 
-                          className="w-full border border-slate-200 rounded-md p-2.5 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-shadow"
-                          value={salaryFrequency}
-                          onChange={(e) => setSalaryFrequency(e.target.value)}
-                        >
-                          <option value="Weekly">Weekly</option>
-                          <option value="Fortnightly">Fortnightly</option>
-                          <option value="Monthly">Monthly</option>
-                          <option value="Yearly">Yearly</option>
-                        </select>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {step === 3 && (
-              <div className="space-y-8">
-                 <div>
-                  <h2 className="text-2xl font-bold text-slate-800 mb-2">Final Preferences</h2>
-                  <p className="text-slate-600">When do you want your weekly budget cycle to reset?</p>
-                </div>
-
-                <div className="space-y-6">
-                  <div className="space-y-3">
-                    <label className="text-sm font-semibold text-slate-700">Week Starts On</label>
-                    <div className="flex gap-4">
-                      <label className={`flex-1 border rounded-lg p-5 cursor-pointer transition-all ${weekStartsOn === 'Monday' ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500' : 'border-slate-200 hover:border-slate-300'}`}>
-                        <div className="flex items-center gap-2 mb-1 justify-center">
-                          <Calendar className="w-5 h-5" />
-                          <span className="font-semibold text-lg">Monday</span>
-                        </div>
-                        <input type="radio" name="weekStartsOn" value="Monday" className="hidden" checked={weekStartsOn === "Monday"} onChange={(e) => setWeekStartsOn(e.target.value)} />
-                      </label>
-                      <label className={`flex-1 border rounded-lg p-5 cursor-pointer transition-all ${weekStartsOn === 'Sunday' ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500' : 'border-slate-200 hover:border-slate-300'}`}>
-                         <div className="flex items-center gap-2 mb-1 justify-center">
-                          <Calendar className="w-5 h-5" />
-                          <span className="font-semibold text-lg">Sunday</span>
-                        </div>
-                        <input type="radio" name="weekStartsOn" value="Sunday" className="hidden" checked={weekStartsOn === "Sunday"} onChange={(e) => setWeekStartsOn(e.target.value)} />
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-            
-            {apiError && (
-              <div className="mt-6 p-4 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
-                <span className="font-semibold">Error:</span> {apiError}
-              </div>
-            )}
-          </div>
-
-          <div className="flex justify-between items-center mt-12 pt-6 border-t border-slate-100">
-            {step > 1 ? (
-              <Button variant="ghost" onClick={() => setStep(step - 1)} className="text-slate-500 hover:text-slate-700">
-                <ArrowLeft className="w-4 h-4 mr-2" /> Back
-              </Button>
-            ) : (
-              <div></div>
-            )}
-
-            {step < 3 ? (
-              <Button 
-                onClick={() => setStep(step + 1)} 
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
-                disabled={(step === 1 && !isStep1Valid()) || (step === 2 && !isStep2Valid())}
-              >
-                Continue <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            ) : (
-              <Button 
-                onClick={handleSubmit} 
-                className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[120px]"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Complete Setup"}
-              </Button>
-            )}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <p className="text-sm text-slate-500">You can change any of this later from your dashboard.</p>
+            <Button
+              onClick={handleSubmit}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[200px]"
+              disabled={!canContinue}
+            >
+              {isSubmitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  Continue to first check-in <ArrowRight className="w-4 h-4 ml-2" />
+                </>
+              )}
+            </Button>
           </div>
         </div>
       </div>

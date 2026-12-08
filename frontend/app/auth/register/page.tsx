@@ -34,7 +34,9 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [consentChecked, setConsentChecked] = useState(false);
 
-  const canSubmit = email.trim().length > 0 && passwordValid(password) && consentChecked;
+  // Agreeing to the Terms and Privacy Policy is implied by creating an account
+  // (stated under the button). Reminder emails are a separate, optional opt-in.
+  const canSubmit = email.trim().length > 0 && passwordValid(password);
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -171,7 +173,7 @@ export default function RegisterPage() {
             id="register-google-button"
             type="button"
             onClick={handleGoogleSignIn}
-            disabled={googleLoading || isLoading || !consentChecked}
+            disabled={googleLoading || isLoading}
             className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 shadow-sm hover:bg-zinc-50 hover:border-zinc-300 transition-all duration-200 disabled:opacity-50"
           >
             {googleLoading ? (
@@ -259,7 +261,7 @@ export default function RegisterPage() {
               <PasswordStrength password={password} />
             </div>
 
-            {/* Consent Checkbox */}
+            {/* Optional reminder emails — unticked by default, separate from the account agreement */}
             <div className="flex items-start gap-3 mt-4">
               <div className="flex items-center h-5">
                 <input
@@ -271,14 +273,10 @@ export default function RegisterPage() {
                   className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500/40 transition-all"
                 />
               </div>
-              <div className="text-sm">
-                <label htmlFor="consent" className="font-medium text-zinc-700">
-                  Terms & Communication
-                </label>
-                <p className="text-zinc-500 mt-0.5">
-                  I agree to the Privacy Policy and to receive weekly check-in reminder emails.
-                </p>
-              </div>
+              <label htmlFor="consent" className="text-sm text-zinc-600">
+                Email me reminders when it&apos;s time to check in{" "}
+                <span className="text-zinc-400">(optional, unsubscribe anytime)</span>
+              </label>
             </div>
 
             {/* Submit */}
@@ -298,6 +296,12 @@ export default function RegisterPage() {
               )}
             </button>
           </form>
+
+          <p className="mt-4 text-center text-xs text-zinc-500">
+            By creating an account, you agree to the{" "}
+            <Link href="/terms" className="underline hover:text-zinc-700">Terms</Link> and{" "}
+            <Link href="/privacy" className="underline hover:text-zinc-700">Privacy Policy</Link>.
+          </p>
 
           {/* Sign in link */}
           <p className="mt-6 text-center text-sm text-zinc-500">
